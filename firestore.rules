@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function miembro() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/miembros/$(request.auth.uid));
+    }
+    // El código familiar. Se crea una sola vez y después solo lo ve la familia.
+    match /ajustes/acceso {
+      allow read: if miembro();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['codigo'])
+        && request.resource.data.codigo is string
+        && request.resource.data.codigo.size() >= 12;
+    }
+    // Para entrar en la familia hay que dar el código correcto.
+    match /miembros/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.nombre.size() <= 40
+        && request.resource.data.codigo
+          == get(/databases/$(database)/documents/ajustes/acceso).data.codigo;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    match /coches/{id} {
+      allow read, delete: if miembro();
+      allow create, update: if miembro()
+        && request.resource.data.modelo is string
+        && request.resource.data.matricula is string;
+    }
+    match /registros/{id} {
+      allow read, delete: if miembro();
+      allow create, update: if miembro()
+        && request.resource.data.coche is string
+        && request.resource.data.trabajos is list;
+    }
+  }
+}
