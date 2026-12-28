@@ -3,6 +3,13 @@ name: Publicar en GitHub Pages
 on:
   push:
     branches: [main]
+  # Mientras Pages esté en "Deploy from a branch", GitHub publica el código sin compilar
+  # en cada push. Esto vuelve a publicar la app compilada justo después.
+  # Sobra si en Settings → Pages → Source se elige "GitHub Actions".
+  workflow_run:
+    workflows: ['pages build and deployment']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
