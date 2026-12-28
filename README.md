@@ -25,3 +25,6 @@ npm run build          # versión para publicar (carpeta dist)
 4. `node scripts/cargar.mjs datos.json CODIGO` crea el código familiar y sube los datos iniciales.
 
 Tipografías: Barlow y Barlow Condensed, licencia SIL Open Font License 1.1.
+
+## Publicación
+Cada push a `main` publica la app con `.github/workflows/publicar.yml`. En Settings → Pages, "Source" debe ser **GitHub Actions**; con "Deploy from a branch" se publica el código sin compilar y la app no abre.
