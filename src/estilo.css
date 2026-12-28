@@ -39,6 +39,13 @@ main { max-width: 1080px; margin: auto; padding: max(12px, env(safe-area-inset-t
 .escena, .muestra { background: linear-gradient(var(--fondo) 0 74%, var(--asfalto) 74%); padding: 26px 24px 16px; position: relative; }
 .escena::after, .muestra::after { content: ''; position: absolute; inset: auto 0 6px; height: 4px; background: repeating-linear-gradient(90deg, #fff 0 26px, #0000 26px 48px); }
 .coche { width: 100%; max-width: 400px; margin: auto; position: relative; z-index: 1; }
+.escena.con-foto { padding: 0; aspect-ratio: 16 / 10; }
+.escena.con-foto::after { content: none; }
+.con-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.boton-foto { position: absolute; left: 12px; top: 12px; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px 8px 11px; border-radius: 99px; background: #17191dd9; color: #fff; font-size: 15px; cursor: pointer; }
+.boton-foto svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.boton-foto input { position: absolute; inset: 0; min-height: 0; opacity: 0; cursor: pointer; }
+.boton-foto:focus-within { outline: 3px solid var(--amarillo); outline-offset: 2px; }
 .datos { padding: 14px 16px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
 .datos h2 { font-size: 28px; }
 .datos p { grid-column: 1 / -1; color: var(--suave); }
@@ -56,7 +63,8 @@ main { max-width: 1080px; margin: auto; padding: max(12px, env(safe-area-inset-t
 .ficha { max-width: 720px; padding-top: 0; }
 .ficha nav { display: flex; justify-content: space-between; margin: 0 -8px; padding: max(6px, env(safe-area-inset-top)) 0 6px; }
 .ficha nav button { display: flex; align-items: center; gap: 4px; padding: 8px; font-weight: 600; }
-.ficha > .escena { margin: 0 -16px; padding: 34px 40px 20px; }
+.ficha > .escena { margin: 0 -16px; padding: 62px 40px 20px; }
+.ficha > .con-foto { padding: 0; aspect-ratio: 4 / 3; }
 .ficha > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 18px 0; }
 .ficha > header h1 { font-size: 40px; }
 .ficha > header p { color: var(--suave); }

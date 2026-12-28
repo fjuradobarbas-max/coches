@@ -126,6 +126,7 @@ export function FormCoche({ coche, registros, hacer }) {
       </div>
       {!coche && <label>Kilómetros de hoy<input name="km" {...KM} /></label>}
       <button className="principal">Guardar</button>
+      {coche?.foto && <Borrar texto="Quitar la foto" seguro="Toca otra vez para quitar la foto" alBorrar={() => hacer(cambiarCoche(coche.id, { foto: '' }))} />}
       {coche && <Borrar texto="Borrar coche" seguro={`Toca otra vez para borrar el coche y sus ${registros.length} registros`} alBorrar={() => { location.hash = ''; hacer(borrarCoche(coche.id, registros)) }} />}
     </form>
   )

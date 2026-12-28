@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { configurado, entrar, verCoches, verMiembro, verRegistros } from './firebase.js'
+import { cambiarCoche, configurado, entrar, verCoches, verMiembro, verRegistros } from './firebase.js'
 import { Coche, COLORES, Matricula } from './Dibujo.jsx'
 import { FormCoche, FormKm, FormRegistro, Ventana } from './Formularios.jsx'
+import { prepararFoto } from './foto.js'
 import * as L from './logica.js'
 
 const irA = (h) => { location.hash = h }
@@ -92,7 +93,7 @@ function Garaje({ miembro }) {
   return (
     <>
       {coche
-        ? <Ficha coche={coche} registros={porCoche[coche.id] ?? []} abrir={setVentana} />
+        ? <Ficha coche={coche} registros={porCoche[coche.id] ?? []} abrir={setVentana} hacer={hacer} avisar={setAviso} />
         : <Inicio coches={lista} porCoche={porCoche} abrir={setVentana} />}
       {ventana && (
         <Ventana titulo={ventana.titulo} cerrar={() => setVentana(null)}>
@@ -153,11 +154,33 @@ function Inicio({ coches, porCoche, abrir }) {
   )
 }
 
-const Escena = ({ c }) => (
-  <div className="escena" style={{ '--fondo': (COLORES[c.color] ?? COLORES.Gris)[2] }}><Coche color={c.color} tipo={c.tipo} /></div>
+/** La foto del coche o, si aún no tiene, su dibujo. */
+const Escena = ({ c, children }) => (
+  c.foto
+    ? <div className="escena con-foto"><img src={c.foto} alt="" />{children}</div>
+    : <div className="escena" style={{ '--fondo': (COLORES[c.color] ?? COLORES.Gris)[2] }}><Coche color={c.color} tipo={c.tipo} />{children}</div>
 )
 
-function Ficha({ coche, registros, abrir }) {
+function BotonFoto({ coche, hacer, avisar }) {
+  const [espera, setEspera] = useState(false)
+  async function elegir(e) {
+    const archivo = e.target.files[0]
+    e.target.value = ''
+    if (!archivo) return
+    setEspera(true)
+    try { hacer(cambiarCoche(coche.id, { foto: await prepararFoto(archivo) })) } catch { avisar('No se ha podido usar esa foto. Prueba con otra.') }
+    setEspera(false)
+  }
+  return (
+    <label className="boton-foto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z" /><circle cx="12" cy="13" r="3.500" /></svg>
+      {espera ? 'Preparando…' : coche.foto ? 'Cambiar foto' : 'Poner foto'}
+      <input type="file" accept="image/*" onChange={elegir} disabled={espera} />
+    </label>
+  )
+}
+
+function Ficha({ coche, registros, abrir, hacer, avisar }) {
   const aceite = L.estadoAceite(coche, registros)
   const itv = L.estadoItv(coche)
   const k = L.kilometros(coche, registros)
@@ -170,7 +193,7 @@ function Ficha({ coche, registros, abrir }) {
         <button onClick={() => irA('')} aria-label="Volver al garaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg>Garaje</button>
         <button onClick={editar}>Editar</button>
       </nav>
-      <Escena c={coche} />
+      <Escena c={coche}><BotonFoto coche={coche} hacer={hacer} avisar={avisar} /></Escena>
       <header>
         <h1>{coche.modelo}</h1>
         <Matricula m={coche.matricula} />

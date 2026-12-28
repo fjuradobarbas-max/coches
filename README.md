@@ -3,6 +3,7 @@
 App familiar para llevar los mantenimientos, la ITV y los avisos de cada coche. Es una web instalable en Android y iPhone, y todos ven los mismos datos al momento.
 
 - Una tarjeta por coche, con su modelo, matrícula, forma y color.
+- Foto de cada coche: se reduce en el móvil y se guarda en Firebase, no en el repositorio.
 - Historial por fecha: trabajos, kilómetros, precio y comentarios.
 - Avisos dentro de la app: aceite cada 30.000 km (se cambia en cada coche) e ITV un mes antes. Los km de hoy se estiman por el ritmo de los últimos apuntados.
 - Funciona sin cobertura y se sincroniza al volver la conexión.
